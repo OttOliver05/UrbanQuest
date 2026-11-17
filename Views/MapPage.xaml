@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:maps="http://schemas.microsoft.com/dotnet/2021/maui/maps"
+             xmlns:vm="clr-namespace:UrbanQuest.ViewModels"
+             xmlns:models="clr-namespace:UrbanQuest.Models"
+             x:Class="UrbanQuest.Views.MapPage"
+             x:DataType="vm:MapViewModel"
+             Title="Térkép">
+
+    <Grid RowDefinitions="*,Auto">
+
+        <maps:Map x:Name="map"
+                  MapType="Street"
+                  IsZoomEnabled="True"
+                  IsShowingUser="{Binding IsShowingUser}"
+                  ItemsSource="{Binding Places}">
+            <maps:Map.ItemTemplate>
+                <DataTemplate x:DataType="models:Place">
+                    <maps:Pin Location="{Binding Location}"
+                              Label="{Binding Name}"
+                              Address="{Binding Rarity}"
+                              MarkerClicked="OnPinMarkerClicked" />
+                </DataTemplate>
+            </maps:Map.ItemTemplate>
+        </maps:Map>
+
+        <Border Grid.Row="1" Padding="12" StrokeThickness="0"
+                BackgroundColor="{AppThemeBinding Light=White, Dark=#1E1E1E}">
+            <VerticalStackLayout Spacing="8">
+                <Label Text="{Binding StatusText}" FontSize="12" TextColor="Gray" />
+
+                <Picker Title="Válassz látványosságot"
+                        ItemsSource="{Binding Places}"
+                        SelectedItem="{Binding SelectedPlace}" />
+
+                <VerticalStackLayout IsVisible="{Binding HasSelection}" Spacing="2">
+                    <Label Text="{Binding SelectedPlace.Name}" FontSize="18" FontAttributes="Bold" />
+                    <Label Text="{Binding SelectedPlace.Rarity}" FontAttributes="Bold"
+                           TextColor="{Binding SelectedPlace.Rarity, Converter={StaticResource RarityToColor}}" />
+                    <Label Text="{Binding SelectedPlace.Description}" FontSize="13" />
+                    <Label Text="{Binding SelectedPlace.DistanceText}" FontSize="13" FontAttributes="Italic" />
+                </VerticalStackLayout>
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <Button Text="🔄 Frissítés" Command="{Binding LoadCommand}" />
+                    <Button Grid.Column="1" Text="🧭 Útvonal" Command="{Binding NavigateCommand}" />
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>

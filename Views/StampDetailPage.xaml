@@ -1,0 +1,47 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:UrbanQuest.ViewModels"
+             x:Class="UrbanQuest.Views.StampDetailPage"
+             x:DataType="vm:StampDetailViewModel"
+             Title="Pecsét napló">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="12">
+
+            <Image Source="{Binding PhotoPath}" HeightRequest="240" Aspect="AspectFill"
+                   IsVisible="{Binding PhotoPath, Converter={StaticResource StringNotEmpty}}" />
+            <Label Text="Ehhez a pecséthez még nincs fotó." TextColor="Gray"
+                   IsVisible="{Binding PhotoPath, Converter={StaticResource StringNotEmpty}, ConverterParameter=invert}" />
+
+            <Label Text="{Binding PlaceName}" FontSize="24" FontAttributes="Bold" />
+            <Label Text="{Binding Rarity, StringFormat='{0} pecsét'}" FontAttributes="Bold"
+                   TextColor="{Binding Rarity, Converter={StaticResource RarityToColor}}" />
+            <Label Text="{Binding PlaceDescription}" FontSize="13" />
+
+            <BoxView HeightRequest="1" Color="LightGray" />
+
+            <Label Text="Megszerzés időpontja" FontAttributes="Bold" />
+            <Label Text="{Binding VisitedAt, StringFormat='{0:yyyy.MM.dd. HH:mm}'}" />
+
+            <Label Text="Élménybeszámoló" FontAttributes="Bold" />
+            <Editor Text="{Binding UserNote}" Placeholder="Írd le az élményeidet…"
+                    AutoSize="TextChanges" MinimumHeightRequest="100" />
+
+            <Label Text="Értékelés" FontAttributes="Bold" />
+            <Label Text="{Binding Rating, Converter={StaticResource RatingToStars}}" FontSize="26" />
+            <Slider Maximum="5" Minimum="1" Value="{Binding Rating}" />
+
+            <Label Text="Fotó" FontAttributes="Bold" />
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+                <Button Text="📷 Új kép" Command="{Binding TakePhotoCommand}" />
+                <Button Grid.Column="1" Text="✖ Kép törlés" Command="{Binding RemovePhotoCommand}" />
+            </Grid>
+
+            <Button Text="💾 Módosítások mentése" Command="{Binding SaveCommand}" />
+            <Button Text="📤 Megosztás" Command="{Binding ShareCommand}" />
+            <Button Text="🗑 Pecsét törlése" Command="{Binding DeleteCommand}"
+                    BackgroundColor="#D32F2F" TextColor="White" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

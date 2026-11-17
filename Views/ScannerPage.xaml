@@ -1,0 +1,54 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:UrbanQuest.ViewModels"
+             x:Class="UrbanQuest.Views.ScannerPage"
+             x:DataType="vm:ScannerViewModel"
+             Title="Pecsétgyűjtő">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="12">
+
+            <Label Text="Pecsét feloldása" FontSize="22" FontAttributes="Bold" />
+
+            <Button Text="📷 QR-kód beolvasása" Command="{Binding ScanQrCommand}"
+                    FontSize="18" HeightRequest="60" />
+
+            <Label Text="…vagy add meg kézzel a QR-kód alatti ellenőrzőkódot (pl. UQ-PARL-01):"
+                   FontSize="13" />
+
+            <Entry Placeholder="Ellenőrzőkód"
+                   Text="{Binding Token}"
+                   ReturnCommand="{Binding UnlockCommand}" />
+            <Button Text="🔓 Pecsét feloldása" Command="{Binding UnlockCommand}" />
+
+           
+            <Border IsVisible="{Binding IsUnlocked}" Padding="12" StrokeThickness="2"
+                    StrokeShape="RoundRectangle 12"
+                    Stroke="{Binding UnlockedPlace.Rarity, Converter={StaticResource RarityToColor}}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="{Binding UnlockedPlace.Name}" FontSize="20" FontAttributes="Bold" />
+                    <Label Text="{Binding UnlockedPlace.Rarity}" FontAttributes="Bold"
+                           TextColor="{Binding UnlockedPlace.Rarity, Converter={StaticResource RarityToColor}}" />
+                    <Label Text="{Binding UnlockedPlace.Description}" FontSize="13" />
+                    <Label Text="{Binding InfoText}" FontSize="13" FontAttributes="Italic" />
+
+                    <Image Source="{Binding PhotoPath}" HeightRequest="220" Aspect="AspectFill"
+                           IsVisible="{Binding PhotoPath, Converter={StaticResource StringNotEmpty}}" />
+                    <Button Text="📷 Fotó" Command="{Binding TakePhotoCommand}" />
+
+                    <Label Text="Élménybeszámoló" FontAttributes="Bold" />
+                    <Editor Text="{Binding UserNote}" Placeholder="Mit éltél át itt?"
+                            AutoSize="TextChanges" MinimumHeightRequest="80" />
+
+                    <Label Text="{Binding Rating, Converter={StaticResource RatingToStars}}" FontSize="24" />
+                    
+                    <Slider Maximum="5" Minimum="1" Value="{Binding Rating}" />
+
+                    <Button Text="💾 Pecsét mentése" Command="{Binding SaveStampCommand}" />
+                    <Button Text="Mégse" Command="{Binding CancelCommand}" BackgroundColor="Gray" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

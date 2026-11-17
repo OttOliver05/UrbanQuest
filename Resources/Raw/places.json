@@ -1,0 +1,98 @@
+﻿[
+  {
+    "Name": "Országház",
+    "Description": "Magyarország legnagyobb épülete, Steindl Imre neogótikus remekműve (1904).",
+    "Latitude": 47.5072,
+    "Longitude": 19.0459,
+    "Rarity": "Rare",
+    "QrCodeToken": "UQ-PARL-01"
+  },
+  {
+    "Name": "Budai Vár",
+    "Description": "A magyar királyok egykori székhelye, ma a Nemzeti Galéria és a Széchényi Könyvtár otthona.",
+    "Latitude": 47.4962,
+    "Longitude": 19.0396,
+    "Rarity": "Epic",
+    "QrCodeToken": "UQ-VAR-02"
+  },
+  {
+    "Name": "Halászbástya",
+    "Description": "Neoromán kilátóterasz a Mátyás-templom mellett, a legszebb panorámával a Parlamentre.",
+    "Latitude": 47.5022,
+    "Longitude": 19.0347,
+    "Rarity": "Rare",
+    "QrCodeToken": "UQ-HALA-03"
+  },
+  {
+    "Name": "Széchenyi Lánchíd",
+    "Description": "Budapest első állandó Duna-hídja, 1849-ben adták át.",
+    "Latitude": 47.4990,
+    "Longitude": 19.0436,
+    "Rarity": "Common",
+    "QrCodeToken": "UQ-LANC-04"
+  },
+  {
+    "Name": "Szent István-bazilika",
+    "Description": "Budapest legnagyobb temploma, itt őrzik a Szent Jobbot.",
+    "Latitude": 47.5008,
+    "Longitude": 19.0539,
+    "Rarity": "Rare",
+    "QrCodeToken": "UQ-BAZI-05"
+  },
+  {
+    "Name": "Hősök tere",
+    "Description": "A honfoglalás ezeréves évfordulójára épült Millenniumi emlékművel.",
+    "Latitude": 47.5149,
+    "Longitude": 19.0778,
+    "Rarity": "Common",
+    "QrCodeToken": "UQ-HOSO-06"
+  },
+  {
+    "Name": "Széchenyi gyógyfürdő",
+    "Description": "Európa egyik legnagyobb gyógyfürdőkomplexuma a Városligetben.",
+    "Latitude": 47.5186,
+    "Longitude": 19.0819,
+    "Rarity": "Common",
+    "QrCodeToken": "UQ-SZEC-07"
+  },
+  {
+    "Name": "Citadella",
+    "Description": "A Gellért-hegy tetején álló erőd, mellette a Szabadság-szoborral.",
+    "Latitude": 47.4869,
+    "Longitude": 19.0470,
+    "Rarity": "Epic",
+    "QrCodeToken": "UQ-CITA-08"
+  },
+  {
+    "Name": "Margitsziget",
+    "Description": "Budapest zöld szigete futókörrel, zenélő szökőkúttal és romokkal.",
+    "Latitude": 47.5270,
+    "Longitude": 19.0469,
+    "Rarity": "Common",
+    "QrCodeToken": "UQ-MARG-09"
+  },
+  {
+    "Name": "Nagyvásárcsarnok",
+    "Description": "A város legnagyobb és legrégebbi fedett piaca a Fővám téren.",
+    "Latitude": 47.4870,
+    "Longitude": 19.0585,
+    "Rarity": "Common",
+    "QrCodeToken": "UQ-VASA-10"
+  },
+  {
+    "Name": "Dohány utcai zsinagóga",
+    "Description": "Európa legnagyobb zsinagógája, mór stílusú épület.",
+    "Latitude": 47.4958,
+    "Longitude": 19.0606,
+    "Rarity": "Rare",
+    "QrCodeToken": "UQ-DOHA-11"
+  },
+  {
+    "Name": "Óbudai Egyetem NIK",
+    "Description": "A legendás pecsét: ahol ez az alkalmazás is született.",
+    "Latitude": 47.5326,
+    "Longitude": 19.0346,
+    "Rarity": "Legendary",
+    "QrCodeToken": "UQ-NIK-12"
+  }
+]
