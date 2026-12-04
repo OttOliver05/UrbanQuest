@@ -1,10 +1,9 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using UrbanQuest.Models;
 using UrbanQuest.Services;
 
 namespace UrbanQuest.ViewModels;
-
 
 [QueryProperty(nameof(VisitId), "id")]
 public partial class StampDetailViewModel : ObservableObject
@@ -26,23 +25,23 @@ public partial class StampDetailViewModel : ObservableObject
     [ObservableProperty] private DateTime visitedAt = DateTime.Today;
     [ObservableProperty] private string userNote = string.Empty;
     [ObservableProperty] private double rating = 5;
-    [ObservableProperty] private string photoPath = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPhoto))]
+    [NotifyPropertyChangedFor(nameof(HasNoPhoto))]
+    private string photoPath = string.Empty;
+
+    public bool HasPhoto => !string.IsNullOrWhiteSpace(PhotoPath);
+    public bool HasNoPhoto => !HasPhoto;
 
     partial void OnVisitIdChanged(int value) => _ = LoadAsync(value);
 
-    partial void OnRatingChanged(double value)
-    {
-        var rounded = Math.Round(value);
-        if (rounded != value) Rating = rounded;
-    }
-
-    
     private async Task LoadAsync(int id)
     {
         try
         {
             _entry = await _db.GetEntryAsync(id);
-            if (_entry is null)
+            if (_entry == null)
             {
                 await Shell.Current.DisplayAlert("Hiba", "A bejegyzés nem található.", "OK");
                 await Shell.Current.GoToAsync("..");
@@ -63,14 +62,14 @@ public partial class StampDetailViewModel : ObservableObject
         }
     }
 
-    
     [RelayCommand]
     private async Task TakePhotoAsync()
     {
         try
         {
             var path = await _photos.CapturePhotoAsync();
-            if (path is not null) ReplacePhoto(path);
+            if (path != null)
+                PhotoPath = path;
         }
         catch (Exception ex)
         {
@@ -79,23 +78,12 @@ public partial class StampDetailViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void RemovePhoto() => ReplacePhoto(string.Empty);
+    private void RemovePhoto() => PhotoPath = string.Empty;
 
-    private void ReplacePhoto(string newPath)
-    {
-        
-        if (_entry is not null && PhotoPath != _entry.PhotoPath)
-            _photos.DeletePhoto(PhotoPath);
-        PhotoPath = newPath;
-    }
-
-    
     [RelayCommand]
     private async Task SaveAsync()
     {
-        if (_entry is null) return;
-
-        var oldPhoto = _entry.PhotoPath;
+        if (_entry == null) return;
 
         _entry.UserNote = UserNote.Trim();
         _entry.Rating = (int)Math.Round(Rating);
@@ -103,18 +91,14 @@ public partial class StampDetailViewModel : ObservableObject
 
         await _db.UpdateEntryAsync(_entry);
 
-        if (oldPhoto != PhotoPath)
-            _photos.DeletePhoto(oldPhoto); 
-
         await Shell.Current.DisplayAlert("Mentve", "A naplóbejegyzés frissült.", "OK");
         await Shell.Current.GoToAsync("..");
     }
 
-    
     [RelayCommand]
     private async Task DeleteAsync()
     {
-        if (_entry is null) return;
+        if (_entry == null) return;
 
         bool confirm = await Shell.Current.DisplayAlert(
             "Pecsét törlése",
@@ -123,31 +107,31 @@ public partial class StampDetailViewModel : ObservableObject
         if (!confirm) return;
 
         await _db.DeleteEntryAsync(_entry);
-        _photos.DeletePhoto(_entry.PhotoPath);
-        if (PhotoPath != _entry.PhotoPath)
-            _photos.DeletePhoto(PhotoPath);
-
         await Shell.Current.GoToAsync("..");
     }
 
-    
     [RelayCommand]
     private async Task ShareAsync()
     {
+        int rounded = (int)Math.Round(Rating);
         var text = $"Megszereztem a(z) {PlaceName} pecsétet ({Rarity}) az UrbanQuestben! " +
-                   $"{new string('★', (int)Rating)}\n{UserNote}";
+                   $"{rounded}/5 ★\n{UserNote}";
 
-        if (!string.IsNullOrWhiteSpace(PhotoPath) && File.Exists(PhotoPath))
+        if (HasPhoto && File.Exists(PhotoPath))
+        {
             await Share.Default.RequestAsync(new ShareFileRequest
             {
                 Title = text,
                 File = new ShareFile(PhotoPath)
             });
+        }
         else
+        {
             await Share.Default.RequestAsync(new ShareTextRequest
             {
                 Title = "UrbanQuest pecsét",
                 Text = text
             });
+        }
     }
 }

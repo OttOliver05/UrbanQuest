@@ -1,43 +1,45 @@
-﻿using UrbanQuest.Models;
+using UrbanQuest.Models;
 
 namespace UrbanQuest.Services;
 
 public static class RankCalculator
 {
-    
-    private static readonly (int Min, string Name)[] Ranks =
+    public static int TotalPoints(List<VisitEntry> entries)
     {
-        (0,   "Újonc"),
-        (20,  "Felfedező I."),
-        (50,  "Felfedező II."),
-        (100, "Felfedező III."),
-        (175, "Világjáró I."),
-        (260, "Világjáró II."),
-        (350, "Városlegenda")
-    };
+        var countedPlaceIds = new List<int>();
+        int total = 0;
 
-    
-    public static int TotalPoints(IEnumerable<VisitEntry> entries) =>
-        entries.Where(e => e.Place is not null)
-               .GroupBy(e => e.PlaceId)
-               .Sum(g => RarityInfo.Points(g.First().Place!.Rarity));
+        foreach (var e in entries)
+        {
+            if (e.Place != null && !countedPlaceIds.Contains(e.PlaceId))
+            {
+                countedPlaceIds.Add(e.PlaceId);
+                total += RarityInfo.Points(e.Place.Rarity);
+            }
+        }
 
-    public static string RankName(int points) => Ranks.Last(r => points >= r.Min).Name;
+        return total;
+    }
+
+    public static string RankName(int points)
+    {
+        if (points >= 350) return "Városlegenda";
+        if (points >= 260) return "Világjáró II.";
+        if (points >= 175) return "Világjáró I.";
+        if (points >= 100) return "Felfedező III.";
+        if (points >= 50) return "Felfedező II.";
+        if (points >= 20) return "Felfedező I.";
+        return "Újonc";
+    }
 
     public static string NextRankText(int points)
     {
-        var next = Ranks.FirstOrDefault(r => r.Min > points);
-        return next.Name is null
-            ? "Elérted a legmagasabb rangot! 🏆"
-            : $"Következő rang: {next.Name} – még {next.Min - points} pont";
-    }
-
-    
-    public static double Progress(int points)
-    {
-        var current = Ranks.Last(r => points >= r.Min);
-        var next = Ranks.FirstOrDefault(r => r.Min > points);
-        if (next.Name is null) return 1;
-        return (double)(points - current.Min) / (next.Min - current.Min);
+        if (points < 20) return $"Következő rang: Felfedező I. – még {20 - points} pont";
+        if (points < 50) return $"Következő rang: Felfedező II. – még {50 - points} pont";
+        if (points < 100) return $"Következő rang: Felfedező III. – még {100 - points} pont";
+        if (points < 175) return $"Következő rang: Világjáró I. – még {175 - points} pont";
+        if (points < 260) return $"Következő rang: Világjáró II. – még {260 - points} pont";
+        if (points < 350) return $"Következő rang: Városlegenda – még {350 - points} pont";
+        return "Elérted a legmagasabb rangot! 🏆";
     }
 }

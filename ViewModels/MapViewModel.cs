@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using UrbanQuest.Models;
@@ -28,39 +28,31 @@ public partial class MapViewModel : ObservableObject
     [ObservableProperty]
     private string statusText = "Pozíció lekérdezése…";
 
-    [ObservableProperty]
-    private bool isBusy;
-
-    public bool HasSelection => SelectedPlace is not null;
+    public bool HasSelection => SelectedPlace != null;
 
     [RelayCommand]
     public async Task LoadAsync()
     {
-        if (IsBusy) return;
-        IsBusy = true;
-        try
+        await UpdateLocationAsync();
+
+        var selectedId = SelectedPlace?.Id;
+        var places = await _db.GetPlacesAsync();
+
+        foreach (var p in places)
         {
-            await UpdateLocationAsync();
-
-            var selectedId = SelectedPlace?.Id;
-            var places = await _db.GetPlacesAsync();
-
-            
-            foreach (var p in places)
-                p.DistanceKm = UserLocation is null
-                    ? null
-                    : Location.CalculateDistance(UserLocation, p.Location, DistanceUnits.Kilometers);
-
-            Places.Clear();
-            foreach (var p in places.OrderBy(p => p.DistanceKm ?? double.MaxValue))
-                Places.Add(p);
-
-            SelectedPlace = Places.FirstOrDefault(p => p.Id == selectedId);
+            p.DistanceKm = UserLocation == null
+                ? null
+                : Location.CalculateDistance(UserLocation, p.Location, DistanceUnits.Kilometers);
         }
-        finally
-        {
-            IsBusy = false;
-        }
+
+        places.Sort((a, b) =>
+            (a.DistanceKm ?? double.MaxValue).CompareTo(b.DistanceKm ?? double.MaxValue));
+
+        Places.Clear();
+        foreach (var p in places)
+            Places.Add(p);
+
+        SelectedPlace = Places.FirstOrDefault(p => p.Id == selectedId);
     }
 
     private async Task UpdateLocationAsync()
@@ -80,7 +72,7 @@ public partial class MapViewModel : ObservableObject
             UserLocation = await Geolocation.Default.GetLocationAsync(request)
                            ?? await Geolocation.Default.GetLastKnownLocationAsync();
 
-            StatusText = UserLocation is null
+            StatusText = UserLocation == null
                 ? "A pozíció nem határozható meg."
                 : $"Pozíciód: {UserLocation.Latitude:0.0000}, {UserLocation.Longitude:0.0000}";
         }
@@ -93,7 +85,7 @@ public partial class MapViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanNavigate))]
     private async Task NavigateAsync()
     {
-        if (SelectedPlace is null) return;
+        if (SelectedPlace == null) return;
         try
         {
             var options = new MapLaunchOptions
@@ -101,7 +93,7 @@ public partial class MapViewModel : ObservableObject
                 Name = SelectedPlace.Name,
                 NavigationMode = NavigationMode.Walking
             };
-            
+
             await Microsoft.Maui.ApplicationModel.Map.Default.OpenAsync(SelectedPlace.Location, options);
         }
         catch (Exception ex)
@@ -110,5 +102,5 @@ public partial class MapViewModel : ObservableObject
         }
     }
 
-    private bool CanNavigate() => SelectedPlace is not null;
+    private bool CanNavigate() => SelectedPlace != null;
 }

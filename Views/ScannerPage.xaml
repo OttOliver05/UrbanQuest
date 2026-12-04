@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:UrbanQuest.ViewModels"
@@ -18,31 +18,28 @@
                    FontSize="13" />
 
             <Entry Placeholder="Ellenőrzőkód"
-                   Text="{Binding Token}"
-                   ReturnCommand="{Binding UnlockCommand}" />
+                   Text="{Binding Token}" />
             <Button Text="🔓 Pecsét feloldása" Command="{Binding UnlockCommand}" />
 
-           
             <Border IsVisible="{Binding IsUnlocked}" Padding="12" StrokeThickness="2"
                     StrokeShape="RoundRectangle 12"
-                    Stroke="{Binding UnlockedPlace.Rarity, Converter={StaticResource RarityToColor}}">
+                    Stroke="LightSeaGreen">
                 <VerticalStackLayout Spacing="10">
                     <Label Text="{Binding UnlockedPlace.Name}" FontSize="20" FontAttributes="Bold" />
                     <Label Text="{Binding UnlockedPlace.Rarity}" FontAttributes="Bold"
                            TextColor="{Binding UnlockedPlace.Rarity, Converter={StaticResource RarityToColor}}" />
                     <Label Text="{Binding UnlockedPlace.Description}" FontSize="13" />
-                    <Label Text="{Binding InfoText}" FontSize="13" FontAttributes="Italic" />
+                    <Label Text="{Binding InfoText}" FontSize="13" />
 
-                    <Image Source="{Binding PhotoPath}" HeightRequest="220" Aspect="AspectFill"
-                           IsVisible="{Binding PhotoPath, Converter={StaticResource StringNotEmpty}}" />
+                    <Image Source="{Binding PhotoPath}" HeightRequest="220"
+                           IsVisible="{Binding HasPhoto}" />
                     <Button Text="📷 Fotó" Command="{Binding TakePhotoCommand}" />
 
                     <Label Text="Élménybeszámoló" FontAttributes="Bold" />
-                    <Editor Text="{Binding UserNote}" Placeholder="Mit éltél át itt?"
-                            AutoSize="TextChanges" MinimumHeightRequest="80" />
+                    <Entry Text="{Binding UserNote}" Placeholder="Mit éltél át itt?" />
 
                     <Label Text="{Binding Rating, Converter={StaticResource RatingToStars}}" FontSize="24" />
-                    
+
                     <Slider Maximum="5" Minimum="1" Value="{Binding Rating}" />
 
                     <Button Text="💾 Pecsét mentése" Command="{Binding SaveStampCommand}" />

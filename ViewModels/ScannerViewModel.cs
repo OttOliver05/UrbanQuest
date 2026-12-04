@@ -1,10 +1,8 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
-using UrbanQuest.Messages;
 using UrbanQuest.Models;
 using UrbanQuest.Services;
-using ZXing.Aztec.Internal;
 
 namespace UrbanQuest.ViewModels;
 
@@ -18,18 +16,16 @@ public partial class ScannerViewModel : ObservableObject
         _db = db;
         _photos = photos;
 
-        
-        WeakReferenceMessenger.Default.Register<QrScannedMessage>(this, (recipient, message) =>
+        WeakReferenceMessenger.Default.Register<string>(this, (recipient, message) =>
         {
             MainThread.BeginInvokeOnMainThread(async () =>
             {
-                Token = message.Value;
+                Token = message;
                 await UnlockAsync();
             });
         });
     }
 
-    
     [RelayCommand]
     private Task ScanQrAsync() => Shell.Current.GoToAsync("qrscan");
 
@@ -43,6 +39,7 @@ public partial class ScannerViewModel : ObservableObject
     private Place? unlockedPlace;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPhoto))]
     private string photoPath = string.Empty;
 
     [ObservableProperty]
@@ -54,21 +51,14 @@ public partial class ScannerViewModel : ObservableObject
     [ObservableProperty]
     private string infoText = string.Empty;
 
-    public bool IsUnlocked => UnlockedPlace is not null;
+    public bool IsUnlocked => UnlockedPlace != null;
+    public bool HasPhoto => !string.IsNullOrWhiteSpace(PhotoPath);
 
-    
-    partial void OnRatingChanged(double value)
-    {
-        var rounded = Math.Round(value);
-        if (rounded != value) Rating = rounded;
-    }
-
-    
     [RelayCommand(CanExecute = nameof(CanUnlock))]
     private async Task UnlockAsync()
     {
         var place = await _db.GetPlaceByTokenAsync(Token);
-        if (place is null)
+        if (place == null)
         {
             await Shell.Current.DisplayAlert("Érvénytelen kód", "Ehhez a kódhoz nem tartozik látványosság.", "OK");
             return;
@@ -81,11 +71,10 @@ public partial class ScannerViewModel : ObservableObject
             ? "Ezt a pecsétet már megszerezted – új naplóbejegyzés készül, de pont nem jár érte újra."
             : $"Új pecsét! +{RarityInfo.Points(place.Rarity)} pont";
 
-        
         try
         {
             var loc = await Geolocation.Default.GetLastKnownLocationAsync();
-            if (loc is not null)
+            if (loc != null)
             {
                 var km = Location.CalculateDistance(loc, place.Location, DistanceUnits.Kilometers);
                 InfoText += $"\nTávolságod a helyszíntől: {km:0.00} km";
@@ -96,16 +85,14 @@ public partial class ScannerViewModel : ObservableObject
 
     private bool CanUnlock() => !string.IsNullOrWhiteSpace(Token);
 
-    
     [RelayCommand]
     private async Task TakePhotoAsync()
     {
         try
         {
             var path = await _photos.CapturePhotoAsync();
-            if (path is null) return;
-            _photos.DeletePhoto(PhotoPath); 
-            PhotoPath = path;
+            if (path != null)
+                PhotoPath = path;
         }
         catch (Exception ex)
         {
@@ -113,7 +100,6 @@ public partial class ScannerViewModel : ObservableObject
         }
     }
 
-    
     [RelayCommand(CanExecute = nameof(CanSave))]
     private async Task SaveStampAsync()
     {
@@ -129,16 +115,14 @@ public partial class ScannerViewModel : ObservableObject
         int id = await _db.InsertEntryAsync(entry);
         Reset();
 
-        
         await Shell.Current.GoToAsync($"//collection/stampdetail?id={id}");
     }
 
-    private bool CanSave() => UnlockedPlace is not null;
+    private bool CanSave() => UnlockedPlace != null;
 
     [RelayCommand]
     private void Cancel()
     {
-        _photos.DeletePhoto(PhotoPath); 
         Reset();
     }
 

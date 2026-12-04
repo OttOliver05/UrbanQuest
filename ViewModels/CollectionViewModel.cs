@@ -1,7 +1,6 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
-using System;
 using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using UrbanQuest.Models;
 using UrbanQuest.Services;
 
@@ -10,7 +9,6 @@ namespace UrbanQuest.ViewModels;
 public partial class CollectionViewModel : ObservableObject
 {
     private readonly DatabaseService _db;
-    private List<VisitEntry> _all = new();
 
     public CollectionViewModel(DatabaseService db) => _db = db;
 
@@ -21,33 +19,38 @@ public partial class CollectionViewModel : ObservableObject
     [ObservableProperty] private int totalPoints;
     [ObservableProperty] private string rankName = string.Empty;
     [ObservableProperty] private string nextRankText = string.Empty;
-    [ObservableProperty] private double progress;
     [ObservableProperty] private string collectedText = string.Empty;
+    [ObservableProperty] private bool isEmpty;
 
-    
     partial void OnSelectedEntryChanged(VisitEntry? value)
     {
-        if (value is null) return;
-        SelectedEntry = null; 
+        if (value == null) return;
+        SelectedEntry = null;
         _ = Shell.Current.GoToAsync($"stampdetail?id={value.Id}");
     }
 
     [RelayCommand]
     public async Task LoadAsync()
     {
-        _all = await _db.GetEntriesAsync();
+        var entries = await _db.GetEntriesAsync();
         int placeCount = (await _db.GetPlacesAsync()).Count;
 
-        
-        TotalPoints = RankCalculator.TotalPoints(_all);
+        var uniquePlaceIds = new List<int>();
+        foreach (var e in entries)
+        {
+            if (!uniquePlaceIds.Contains(e.PlaceId))
+                uniquePlaceIds.Add(e.PlaceId);
+        }
+
+        TotalPoints = RankCalculator.TotalPoints(entries);
         RankName = RankCalculator.RankName(TotalPoints);
         NextRankText = RankCalculator.NextRankText(TotalPoints);
-        Progress = RankCalculator.Progress(TotalPoints);
-        CollectedText = $"{_all.Select(e => e.PlaceId).Distinct().Count()} / {placeCount} pecsét összegyűjtve";
+        CollectedText = $"{uniquePlaceIds.Count} / {placeCount} pecsét összegyűjtve";
 
         Entries.Clear();
-        foreach (var e in _all.OrderByDescending(e => e.VisitedAt))
+        foreach (var e in entries)
             Entries.Add(e);
-    }
 
+        IsEmpty = Entries.Count == 0;
+    }
 }

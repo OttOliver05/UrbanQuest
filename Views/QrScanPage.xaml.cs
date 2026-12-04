@@ -1,7 +1,5 @@
 using CommunityToolkit.Mvvm.Messaging;
-using UrbanQuest.Messages;
 using ZXing.Net.Maui;
-using ZXing.Net.Maui.Controls;
 
 namespace UrbanQuest.Views;
 
@@ -15,9 +13,9 @@ public partial class QrScanPage : ContentPage
 
         cameraView.Options = new BarcodeReaderOptions
         {
-            Formats = BarcodeFormat.QrCode, 
-            AutoRotate = true,              
-            Multiple = false                
+            Formats = BarcodeFormat.QrCode,
+            AutoRotate = true,
+            Multiple = false
         };
     }
 
@@ -28,33 +26,32 @@ public partial class QrScanPage : ContentPage
         var status = await Permissions.RequestAsync<Permissions.Camera>();
         if (status != PermissionStatus.Granted)
         {
-            await DisplayAlert("Kamera", "A QR-olvasáshoz engedélyezd a kamerát.", "OK");
+            await DisplayAlert("Kamera", "A QR-olvasÃ¡shoz engedÃ©lyezd a kamerÃ¡t.", "OK");
             await Shell.Current.GoToAsync("..");
             return;
         }
 
         _handled = false;
-        cameraView.IsDetecting = true;   
+        cameraView.IsDetecting = true;
     }
 
     protected override void OnDisappearing()
     {
-        cameraView.IsDetecting = false;  
+        cameraView.IsDetecting = false;
         base.OnDisappearing();
     }
 
-    
     private void OnBarcodesDetected(object? sender, BarcodeDetectionEventArgs e)
     {
         var value = e.Results?.FirstOrDefault()?.Value;
         if (_handled || string.IsNullOrWhiteSpace(value)) return;
-        _handled = true; 
+        _handled = true;
 
         MainThread.BeginInvokeOnMainThread(async () =>
         {
             cameraView.IsDetecting = false;
-            await Shell.Current.GoToAsync("..");                              
-            WeakReferenceMessenger.Default.Send(new QrScannedMessage(value)); 
+            await Shell.Current.GoToAsync("..");
+            WeakReferenceMessenger.Default.Send(value);
         });
     }
 

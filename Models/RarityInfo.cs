@@ -1,14 +1,12 @@
-﻿namespace UrbanQuest.Models;
+namespace UrbanQuest.Models;
 
 public static class RarityInfo
 {
-    public static readonly string[] All = { "Common", "Rare", "Epic", "Legendary" };
-
-    public static int Points(string? rarity) => rarity switch
+    public static int Points(string? rarity)
     {
-        "Rare" => 25,
-        "Epic" => 50,
-        "Legendary" => 100,
-        _ => 10 
-    };
+        if (rarity == "Rare") return 25;
+        if (rarity == "Epic") return 50;
+        if (rarity == "Legendary") return 100;
+        return 10;
+    }
 }

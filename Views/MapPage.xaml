@@ -25,21 +25,28 @@
             </maps:Map.ItemTemplate>
         </maps:Map>
 
-        <Border Grid.Row="1" Padding="12" StrokeThickness="0"
-                BackgroundColor="{AppThemeBinding Light=White, Dark=#1E1E1E}">
+        <Border Grid.Row="1" Padding="12" StrokeThickness="0">
             <VerticalStackLayout Spacing="8">
                 <Label Text="{Binding StatusText}" FontSize="12" TextColor="Gray" />
 
-                <Picker Title="Válassz látványosságot"
-                        ItemsSource="{Binding Places}"
-                        SelectedItem="{Binding SelectedPlace}" />
+                <Label Text="Látványosságok:" FontAttributes="Bold" FontSize="13" />
+                <CollectionView ItemsSource="{Binding Places}"
+                                SelectedItem="{Binding SelectedPlace}"
+                                SelectionMode="Single"
+                                HeightRequest="90">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:Place">
+                            <Label Text="{Binding Name}" Padding="6,4" />
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
 
                 <VerticalStackLayout IsVisible="{Binding HasSelection}" Spacing="2">
                     <Label Text="{Binding SelectedPlace.Name}" FontSize="18" FontAttributes="Bold" />
                     <Label Text="{Binding SelectedPlace.Rarity}" FontAttributes="Bold"
                            TextColor="{Binding SelectedPlace.Rarity, Converter={StaticResource RarityToColor}}" />
                     <Label Text="{Binding SelectedPlace.Description}" FontSize="13" />
-                    <Label Text="{Binding SelectedPlace.DistanceText}" FontSize="13" FontAttributes="Italic" />
+                    <Label Text="{Binding SelectedPlace.DistanceText}" FontSize="13" />
                 </VerticalStackLayout>
 
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="8">

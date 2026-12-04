@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using SQLite;
 using UrbanQuest.Models;
 
@@ -6,103 +6,100 @@ namespace UrbanQuest.Services;
 
 public class DatabaseService
 {
-    private const string DbFileName = "urbanquest.db3";
-
     private const SQLiteOpenFlags Flags =
-        SQLiteOpenFlags.ReadWrite | SQLiteOpenFlags.Create | SQLiteOpenFlags.SharedCache;
+        SQLiteOpenFlags.ReadWrite | SQLiteOpenFlags.Create;
 
-    private static string DbPath => Path.Combine(FileSystem.Current.AppDataDirectory, DbFileName);
+    private readonly string _dbPath =
+        Path.Combine(FileSystem.Current.AppDataDirectory, "urbanquest.db3");
 
-    private SQLiteAsyncConnection? _db;
-    private readonly SemaphoreSlim _initLock = new(1, 1);
+    private readonly SQLiteAsyncConnection _db;
+    private bool _seeded;
 
-    
-    private async Task InitAsync()
+    public DatabaseService()
     {
-        if (_db is not null) return;
-
-        await _initLock.WaitAsync();
-        try
-        {
-            if (_db is not null) return;
-
-            var db = new SQLiteAsyncConnection(DbPath, Flags);
-            await db.CreateTableAsync<Place>();
-            await db.CreateTableAsync<VisitEntry>();
-
-            
-            if (await db.Table<Place>().CountAsync() == 0)
-            {
-                using var stream = await FileSystem.Current.OpenAppPackageFileAsync("places.json");
-                var places = await JsonSerializer.DeserializeAsync<List<Place>>(
-                    stream, new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
-                await db.InsertAllAsync(places);
-            }
-
-            _db = db;
-        }
-        finally
-        {
-            _initLock.Release();
-        }
+        _db = new SQLiteAsyncConnection(_dbPath, Flags);
+        _db.CreateTableAsync<Place>().Wait();
+        _db.CreateTableAsync<VisitEntry>().Wait();
     }
 
-    
+    private async Task EnsureSeededAsync()
+    {
+        if (_seeded) return;
+
+        var existing = await _db.Table<Place>().ToListAsync();
+        if (existing.Count == 0)
+        {
+            using var stream = await FileSystem.Current.OpenAppPackageFileAsync("places.json");
+            using var reader = new StreamReader(stream);
+            var json = await reader.ReadToEndAsync();
+            var places = JsonSerializer.Deserialize<List<Place>>(json) ?? new List<Place>();
+            foreach (var place in places)
+                await _db.InsertAsync(place);
+        }
+
+        _seeded = true;
+    }
+
     public async Task<List<Place>> GetPlacesAsync()
     {
-        await InitAsync();
-        return await _db!.Table<Place>().OrderBy(p => p.Name).ToListAsync();
+        await EnsureSeededAsync();
+        var list = await _db.Table<Place>().ToListAsync();
+        list.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.CurrentCulture));
+        return list;
     }
 
     public async Task<Place?> GetPlaceByTokenAsync(string token)
     {
-        await InitAsync();
-        var t = token.Trim().ToUpperInvariant();
-        return await _db!.Table<Place>().Where(p => p.QrCodeToken == t).FirstOrDefaultAsync();
+        await EnsureSeededAsync();
+        var t = token.Trim().ToUpper();
+        return await _db.Table<Place>().Where(p => p.QrCodeToken == t).FirstOrDefaultAsync();
     }
 
-    
     public async Task<List<VisitEntry>> GetEntriesAsync()
     {
-        await InitAsync();
-        var entries = await _db!.Table<VisitEntry>().OrderByDescending(e => e.VisitedAt).ToListAsync();
-        var places = (await _db.Table<Place>().ToListAsync()).ToDictionary(p => p.Id);
+        await EnsureSeededAsync();
+        var entries = await _db.Table<VisitEntry>().ToListAsync();
+        var places = await _db.Table<Place>().ToListAsync();
+
         foreach (var e in entries)
-            e.Place = places.GetValueOrDefault(e.PlaceId);
+            e.Place = places.FirstOrDefault(p => p.Id == e.PlaceId);
+
+        entries.Sort((a, b) => b.VisitedAt.CompareTo(a.VisitedAt));
         return entries;
     }
 
     public async Task<VisitEntry?> GetEntryAsync(int id)
     {
-        await InitAsync();
-        var entry = await _db!.FindAsync<VisitEntry>(id);
-        if (entry is not null)
-            entry.Place = await _db.FindAsync<Place>(entry.PlaceId);
+        await EnsureSeededAsync();
+        var entry = await _db.Table<VisitEntry>().Where(e => e.Id == id).FirstOrDefaultAsync();
+        if (entry != null)
+            entry.Place = await _db.Table<Place>().Where(p => p.Id == entry.PlaceId).FirstOrDefaultAsync();
         return entry;
     }
 
     public async Task<bool> HasVisitedAsync(int placeId)
     {
-        await InitAsync();
-        return await _db!.Table<VisitEntry>().Where(e => e.PlaceId == placeId).CountAsync() > 0;
+        await EnsureSeededAsync();
+        var entry = await _db.Table<VisitEntry>().Where(e => e.PlaceId == placeId).FirstOrDefaultAsync();
+        return entry != null;
     }
 
-    public async Task<int> InsertEntryAsync(VisitEntry entry)   
+    public async Task<int> InsertEntryAsync(VisitEntry entry)
     {
-        await InitAsync();
-        await _db!.InsertAsync(entry);   
+        await EnsureSeededAsync();
+        await _db.InsertAsync(entry);
         return entry.Id;
     }
 
-    public async Task UpdateEntryAsync(VisitEntry entry)        
+    public async Task UpdateEntryAsync(VisitEntry entry)
     {
-        await InitAsync();
-        await _db!.UpdateAsync(entry);
+        await EnsureSeededAsync();
+        await _db.UpdateAsync(entry);
     }
 
-    public async Task DeleteEntryAsync(VisitEntry entry)        
+    public async Task DeleteEntryAsync(VisitEntry entry)
     {
-        await InitAsync();
-        await _db!.DeleteAsync(entry);
+        await EnsureSeededAsync();
+        await _db.DeleteAsync(entry);
     }
 }
